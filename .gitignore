@@ -1,0 +1,7 @@
+# Archivos temporales y del sistema
+_qa-*
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
+node_modules/

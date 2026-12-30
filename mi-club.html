@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05050f">
+<title>HYPERION · Mi Club</title>
+<meta name="description" content="Perfil, nombre de rol y equipo favorito de la comunidad HYPERION.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/componentes.css">
+<link rel="stylesheet" href="css/paginas.css">
+</head>
+<body data-page="club">
+<div id="topbar"></div>
+
+<main>
+  <!-- ══════════ PERFIL ══════════ -->
+  <section id="vista-perfil" class="screen active">
+    <div class="page-wrap">
+      <div class="page-head">
+        <p class="page-kicker">PERFIL</p>
+        <h1 class="page-title">MI CLUB</h1>
+        <p class="page-sub">Tu identidad en la liga · el escudo de tu equipo favorito será tu avatar</p>
+      </div>
+      <div class="demo-note">Tu perfil y tu colección se guardan en este navegador · la liga y el XI son una vista de ejemplo</div>
+
+      <div class="club-grid">
+        <div class="panel">
+          <div class="profile-card">
+            <div class="profile-crest" id="perfilEscudo"></div>
+            <div class="profile-id">
+              <p class="kicker">NOMBRE DE ROL</p>
+              <p class="pname" id="perfilNombre">JUGADOR</p>
+              <p class="pteam" id="perfilEquipo">Sin equipo favorito</p>
+            </div>
+          </div>
+          <div class="name-edit">
+            <input id="nombreInput" type="text" maxlength="24" placeholder="Tu nombre de rol" aria-label="Nombre de rol">
+            <button type="button" class="btn gold small" id="guardarNombre">GUARDAR</button>
+          </div>
+          <div class="profile-actions">
+            <button type="button" class="btn ghost" id="cambiarEquipo">CAMBIAR EQUIPO FAVORITO</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>ESTADÍSTICAS</h3>
+          <div class="stats-grid">
+            <div class="stat-box"><b id="statSobres">0</b><span>Sobres abiertos</span></div>
+            <div class="stat-box"><b id="statCartas">0</b><span>Cartas</span></div>
+            <div class="stat-box"><b id="statPartidos">0</b><span>Partidos</span></div>
+          </div>
+          <div class="club-links">
+            <a class="club-link" href="coleccion.html"><span class="ico">🃏</span>COLECCIÓN</a>
+            <a class="club-link" href="plantilla.html"><span class="ico">⚽</span>PLANTILLA</a>
+            <a class="club-link" href="liga.html"><span class="ico">🏆</span>LIGA</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ ELEGIR LIGA ══════════ -->
+  <section id="screen-leagues" class="screen">
+    <div class="wrap">
+      <button type="button" class="back-link club-back" id="clubBack">← VOLVER A MI CLUB</button>
+      <div class="team-top">
+        <p class="hero-kicker">MI CLUB</p>
+        <h2 class="section-title">ELIGE TU LIGA</h2>
+        <p class="section-sub">Toca un bloque de liga para ver sus equipos</p>
+      </div>
+      <div class="leagues-grid" id="leaguesGrid"></div>
+      <p class="league-foot">Tu elección se guarda en este navegador · puedes cambiarla cuando quieras</p>
+    </div>
+  </section>
+
+  <!-- ══════════ ELEGIR EQUIPO ══════════ -->
+  <section id="screen-team" class="screen">
+    <div class="wrap">
+      <button type="button" class="back-link" id="teamBack">← VOLVER A LAS LIGAS</button>
+      <div class="team-hero">
+        <span class="lh-flag" id="teamLigaFlag"></span>
+        <div>
+          <h2 class="team-hero-title" id="teamLigaName"></h2>
+          <p class="team-hero-meta" id="teamLigaMeta"></p>
+        </div>
+      </div>
+      <div class="team-tools">
+        <input class="team-search" id="teamSearch" type="search" placeholder="Buscar equipo…" autocomplete="off" aria-label="Buscar equipo">
+        <span class="team-count" id="teamsCount"></span>
+      </div>
+      <div class="team-current hidden" id="teamCurrent"></div>
+      <div class="teams-grid" id="teamsGrid"></div>
+      <p class="teams-empty hidden" id="teamsEmpty">No hay equipos que coincidan con la búsqueda.</p>
+    </div>
+  </section>
+</main>
+
+<script src="js/datos.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/efectos.js"></script>
+<script src="js/cartas.js"></script>
+<script src="js/perfil.js"></script>
+<script src="js/equipo.js"></script>
+</body>
+</html>

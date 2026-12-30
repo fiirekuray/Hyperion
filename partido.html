@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05050f">
+<title>HYPERION · Partido</title>
+<meta name="description" content="Simulación de partidos de la comunidad HYPERION.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/componentes.css">
+<link rel="stylesheet" href="css/paginas.css">
+</head>
+<body data-page="partido">
+<div id="topbar"></div>
+
+<main>
+  <div class="page-wrap">
+    <div class="page-head">
+      <p class="page-kicker">LIGA · VISOR</p>
+      <h1 class="page-title">PARTIDO</h1>
+      <p class="page-sub" id="matchSub">Tu XI vs rival · highlights de 1 minuto</p>
+    </div>
+    <div class="demo-note">Visor de 1 minuto (30 segundos por tiempo) · reproduce el último partido o simula uno nuevo</div>
+
+    <div class="match-layout">
+      <div class="match-main">
+        <div class="scoreboard">
+          <div class="sb-team">
+            <span id="sbHomeCrest"></span>
+            <span class="sb-name" id="sbHomeName">Hannah</span>
+          </div>
+          <div style="text-align:center;min-width:90px">
+            <div class="sb-score" id="sbScore">0 - 0</div>
+            <div class="sb-minute" id="sbMinute">0'</div>
+          </div>
+          <div class="sb-team right">
+            <span class="sb-name" id="sbAwayName">Aurelio</span>
+            <span id="sbAwayCrest"></span>
+          </div>
+        </div>
+        <div class="match-progress" id="matchProgress" role="progressbar" aria-label="Progreso del partido" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="matchProgressFill"></span>
+        </div>
+
+        <div class="match-pitch" id="matchPitch">
+          <div class="mp-team mp-away" id="mpAway"></div>
+          <div class="ball" id="matchBall"></div>
+          <div class="mp-team mp-home" id="mpHome"></div>
+        </div>
+
+        <div class="match-actions">
+          <button type="button" class="btn gold" id="btnDemo">SIMULAR PARTIDO</button>
+          <button type="button" class="btn ghost hidden" id="btnSkip">SALTAR AL FINAL</button>
+          <button type="button" class="btn ghost hidden" id="btnNuevo">SIMULAR OTRO</button>
+          <a class="btn ghost" href="plantilla.html">EDITAR MI XI</a>
+          <a class="btn ghost" href="liga.html">VOLVER A LA LIGA</a>
+        </div>
+
+        <div class="match-feed" id="matchFeed"></div>
+      </div>
+
+      <aside class="match-side panel">
+        <h3 class="side-title">ESTADÍSTICAS</h3>
+        <div class="match-stats" id="matchStats"></div>
+        <p class="bench-note" style="text-align:left">Visor Fase 5: 90 minutos resumidos en 1 minuto, 30 segundos por tiempo. El resultado, los eventos y las estadísticas salen del motor de la Fase 4; las estadísticas se muestran al terminar.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div class="goal-popup" id="goalPopup" role="status" aria-live="assertive" aria-hidden="true">
+  <div class="goal-popup-card" id="goalPopupCard"></div>
+  <div class="goal-popup-info">
+    <p class="goal-popup-kicker">¡GOL!</p>
+    <h3 class="goal-popup-name" id="goalPopupName"></h3>
+    <p class="goal-popup-meta" id="goalPopupMeta"></p>
+  </div>
+</div>
+
+<script src="js/datos.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/efectos.js"></script>
+<script src="js/cartas.js"></script>
+<script src="js/formaciones.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/partido.js"></script>
+</body>
+</html>

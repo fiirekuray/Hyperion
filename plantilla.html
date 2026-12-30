@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05050f">
+<title>HYPERION · Mi XI</title>
+<meta name="description" content="Arma tu once con las cartas de la comunidad HYPERION.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/componentes.css">
+<link rel="stylesheet" href="css/paginas.css">
+</head>
+<body data-page="plantilla">
+<div id="topbar"></div>
+
+<main>
+  <div class="page-wrap">
+    <div class="page-head">
+      <p class="page-kicker">PLANTILLA</p>
+      <h1 class="page-title">MI XI</h1>
+      <p class="page-sub">Arma tu once con las cartas que vayas recolectando</p>
+    </div>
+    <div class="demo-note">Arma tu XI con las cartas de tu colección · se guarda en este navegador</div>
+
+    <div class="xi-layout">
+      <div class="xi-main">
+        <div class="xi-top">
+          <div class="formations">
+            <button type="button" class="form-btn active" data-form="4-3-3">4-3-3</button>
+            <button type="button" class="form-btn" data-form="4-4-2">4-4-2</button>
+            <button type="button" class="form-btn" data-form="3-5-2">3-5-2</button>
+          </div>
+          <div class="ratings-inline" id="xiRatings"></div>
+        </div>
+
+        <div class="pitch">
+          <div class="pitch-circle"></div>
+          <div id="xiPitch"></div>
+        </div>
+        <p class="bench-note">Toca un slot y luego una carta de tu colección. Una variante por personaje en el XI.</p>
+      </div>
+
+      <div class="xi-side panel">
+        <h3 class="side-title">CARTAS DISPONIBLES</h3>
+        <div class="bench" id="xiBench"></div>
+        <button type="button" class="btn gold" id="guardarXI" style="width:100%;margin-top:12px">GUARDAR XI</button>
+        <p class="bench-note">Solo aparecen las cartas que ya tienes. Abre sobres para conseguir más.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/datos.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/efectos.js"></script>
+<script src="js/cartas.js"></script>
+<script src="js/formaciones.js"></script>
+<script src="js/plantilla.js"></script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+IMÁGENES DE HYPERION
+====================
+
+Guarda tus imágenes dentro de esta carpeta. La web las carga sola:
+
+  imagenes/ligas/<id>.<ext>               → logo del bloque de liga
+  imagenes/escudos/<liga>/<nombre>.<ext>  → escudo del equipo
+
+Cada liga tiene su propia carpeta dentro de escudos/:
+
+  imagenes/
+  ├─ ligas/
+  │  ├─ laliga.png
+  │  └─ ...
+  └─ escudos/
+     ├─ laliga/
+     │  └─ real-madrid.png
+     ├─ premier/
+     ├─ argentina/
+     └─ ...
+
+La extensión por defecto es .png. Si tus archivos son .jpg, .jpeg, .webp
+o .svg, cambia esta línea en index.html (ZONA EDITABLE):
+
+  const IMG_EXT = 'png';
+
+El <nombre> es el nombre del equipo en minúsculas, sin acentos y con
+guiones en lugar de espacios. Ejemplos:
+
+  Real Madrid         → imagenes/escudos/laliga/real-madrid.png
+  FC Barcelona        → imagenes/escudos/laliga/fc-barcelona.png
+  Boca Juniors        → imagenes/escudos/argentina/boca-juniors.png
+
+Escudos: PNG con fondo transparente, idealmente 256×256 px.
+Logos de liga: PNG o SVG con fondo transparente, hasta 300 px de ancho.
+
+LOGOS DE LIGA
+-------------
+  LaLiga EA Sports       → imagenes/ligas/laliga.png
+  Premier League         → imagenes/ligas/premier.png
+  Serie A                → imagenes/ligas/seriea.png
+  Bundesliga             → imagenes/ligas/bundesliga.png
+  Ligue 1                → imagenes/ligas/ligue1.png
+  Liga MX                → imagenes/ligas/ligamx.png
+  J1 League              → imagenes/ligas/jleague.png
+  Blue Lock              → imagenes/ligas/bluelock.png
+  Liga Profesional       → imagenes/ligas/argentina.png
+  Liga BetPlay           → imagenes/ligas/colombia.png
+  Primera División       → imagenes/ligas/salvador.png
+  Brasileirão Série A    → imagenes/ligas/brasil.png
+  Selecciones            → imagenes/ligas/selecciones.png
+
+ESCUDOS (254 equipos)
+----------------------------------------
+
+LaLiga EA Sports   (imagenes/escudos/laliga/)
+  Alavés                         → imagenes/escudos/laliga/alaves.png
+  Athletic Club                  → imagenes/escudos/laliga/athletic-club.png
+  Atlético de Madrid             → imagenes/escudos/laliga/atletico-de-madrid.png
+  FC Barcelona                   → imagenes/escudos/laliga/fc-barcelona.png
+  Celta de Vigo                  → imagenes/escudos/laliga/celta-de-vigo.png
+  Elche                          → imagenes/escudos/laliga/elche.png
+  Espanyol                       → imagenes/escudos/laliga/espanyol.png
+  Getafe                         → imagenes/escudos/laliga/getafe.png
+  Girona                         → imagenes/escudos/laliga/girona.png
+  Levante                        → imagenes/escudos/laliga/levante.png
+  Mallorca                       → imagenes/escudos/laliga/mallorca.png
+  Osasuna                        → imagenes/escudos/laliga/osasuna.png
+  Rayo Vallecano                 → imagenes/escudos/laliga/rayo-vallecano.png
+  Real Betis                     → imagenes/escudos/laliga/real-betis.png
+  Real Madrid                    → imagenes/escudos/laliga/real-madrid.png
+  Real Oviedo                    → imagenes/escudos/laliga/real-oviedo.png
+  Real Sociedad                  → imagenes/escudos/laliga/real-sociedad.png
+  Sevilla                        → imagenes/escudos/laliga/sevilla.png
+  Valencia                       → imagenes/escudos/laliga/valencia.png
+  Villarreal                     → imagenes/escudos/laliga/villarreal.png
+
+Premier League   (imagenes/escudos/premier/)
+  Arsenal                        → imagenes/escudos/premier/arsenal.png
+  Aston Villa                    → imagenes/escudos/premier/aston-villa.png
+  Bournemouth                    → imagenes/escudos/premier/bournemouth.png
+  Brentford                      → imagenes/escudos/premier/brentford.png
+  Brighton                       → imagenes/escudos/premier/brighton.png
+  Burnley                        → imagenes/escudos/premier/burnley.png
+  Chelsea                        → imagenes/escudos/premier/chelsea.png
+  Crystal Palace                 → imagenes/escudos/premier/crystal-palace.png
+  Everton                        → imagenes/escudos/premier/everton.png
+  Fulham                         → imagenes/escudos/premier/fulham.png
+  Leeds United                   → imagenes/escudos/premier/leeds-united.png
+  Liverpool                      → imagenes/escudos/premier/liverpool.png
+  Manchester City                → imagenes/escudos/premier/manchester-city.png
+  Manchester United              → imagenes/escudos/premier/manchester-united.png
+  Newcastle United               → imagenes/escudos/premier/newcastle-united.png
+  Nottingham Forest              → imagenes/escudos/premier/nottingham-forest.png
+  Sunderland                     → imagenes/escudos/premier/sunderland.png
+  Tottenham                      → imagenes/escudos/premier/tottenham.png
+  West Ham                       → imagenes/escudos/premier/west-ham.png
+  Wolverhampton                  → imagenes/escudos/premier/wolverhampton.png
+
+Serie A   (imagenes/escudos/seriea/)
+  Atalanta                       → imagenes/escudos/seriea/atalanta.png
+  Bologna                        → imagenes/escudos/seriea/bologna.png
+  Cagliari                       → imagenes/escudos/seriea/cagliari.png
+  Como                           → imagenes/escudos/seriea/como.png
+  Cremonese                      → imagenes/escudos/seriea/cremonese.png
+  Fiorentina                     → imagenes/escudos/seriea/fiorentina.png
+  Genoa                          → imagenes/escudos/seriea/genoa.png
+  Hellas Verona                  → imagenes/escudos/seriea/hellas-verona.png
+  Inter                          → imagenes/escudos/seriea/inter.png
+  Juventus                       → imagenes/escudos/seriea/juventus.png
+  Lazio                          → imagenes/escudos/seriea/lazio.png
+  Lecce                          → imagenes/escudos/seriea/lecce.png
+  Milan                          → imagenes/escudos/seriea/milan.png
+  Napoli                         → imagenes/escudos/seriea/napoli.png
+  Parma                          → imagenes/escudos/seriea/parma.png
+  Pisa                           → imagenes/escudos/seriea/pisa.png
+  Roma                           → imagenes/escudos/seriea/roma.png
+  Sassuolo                       → imagenes/escudos/seriea/sassuolo.png
+  Torino                         → imagenes/escudos/seriea/torino.png
+  Udinese                        → imagenes/escudos/seriea/udinese.png
+
+Bundesliga   (imagenes/escudos/bundesliga/)
+  Augsburgo                      → imagenes/escudos/bundesliga/augsburgo.png
+  Bayer Leverkusen               → imagenes/escudos/bundesliga/bayer-leverkusen.png
+  Bayern Múnich                  → imagenes/escudos/bundesliga/bayern-munich.png
+  Borussia Dortmund              → imagenes/escudos/bundesliga/borussia-dortmund.png
+  Borussia Mönchengladbach       → imagenes/escudos/bundesliga/borussia-monchengladbach.png
+  Eintracht Fráncfort            → imagenes/escudos/bundesliga/eintracht-francfort.png
+  Friburgo                       → imagenes/escudos/bundesliga/friburgo.png
+  Hamburgo                       → imagenes/escudos/bundesliga/hamburgo.png
+  Heidenheim                     → imagenes/escudos/bundesliga/heidenheim.png
+  Hoffenheim                     → imagenes/escudos/bundesliga/hoffenheim.png
+  Colonia                        → imagenes/escudos/bundesliga/colonia.png
+  Maguncia 05                    → imagenes/escudos/bundesliga/maguncia-05.png
+  RB Leipzig                     → imagenes/escudos/bundesliga/rb-leipzig.png
+  St. Pauli                      → imagenes/escudos/bundesliga/st-pauli.png
+  Stuttgart                      → imagenes/escudos/bundesliga/stuttgart.png
+  Unión Berlín                   → imagenes/escudos/bundesliga/union-berlin.png
+  Werder Bremen                  → imagenes/escudos/bundesliga/werder-bremen.png
+  Wolfsburgo                     → imagenes/escudos/bundesliga/wolfsburgo.png
+
+Ligue 1   (imagenes/escudos/ligue1/)
+  Angers                         → imagenes/escudos/ligue1/angers.png
+  Auxerre                        → imagenes/escudos/ligue1/auxerre.png
+  Brest                          → imagenes/escudos/ligue1/brest.png
+  Le Havre                       → imagenes/escudos/ligue1/le-havre.png
+  Lens                           → imagenes/escudos/ligue1/lens.png
+  Lille                          → imagenes/escudos/ligue1/lille.png
+  Lorient                        → imagenes/escudos/ligue1/lorient.png
+  Lyon                           → imagenes/escudos/ligue1/lyon.png
+  Marsella                       → imagenes/escudos/ligue1/marsella.png
+  Metz                           → imagenes/escudos/ligue1/metz.png
+  Mónaco                         → imagenes/escudos/ligue1/monaco.png
+  Nantes                         → imagenes/escudos/ligue1/nantes.png
+  Niza                           → imagenes/escudos/ligue1/niza.png
+  Paris FC                       → imagenes/escudos/ligue1/paris-fc.png
+  Paris Saint-Germain            → imagenes/escudos/ligue1/paris-saint-germain.png
+  Rennes                         → imagenes/escudos/ligue1/rennes.png
+  Estrasburgo                    → imagenes/escudos/ligue1/estrasburgo.png
+  Toulouse                       → imagenes/escudos/ligue1/toulouse.png
+
+Liga MX   (imagenes/escudos/ligamx/)
+  América                        → imagenes/escudos/ligamx/america.png
+  Atlas                          → imagenes/escudos/ligamx/atlas.png
+  Atlético San Luis              → imagenes/escudos/ligamx/atletico-san-luis.png
+  Cruz Azul                      → imagenes/escudos/ligamx/cruz-azul.png
+  Guadalajara                    → imagenes/escudos/ligamx/guadalajara.png
+  Juárez                         → imagenes/escudos/ligamx/juarez.png
+  León                           → imagenes/escudos/ligamx/leon.png
+  Mazatlán                       → imagenes/escudos/ligamx/mazatlan.png
+  Monterrey                      → imagenes/escudos/ligamx/monterrey.png
+  Necaxa                         → imagenes/escudos/ligamx/necaxa.png
+  Pachuca                        → imagenes/escudos/ligamx/pachuca.png
+  Puebla                         → imagenes/escudos/ligamx/puebla.png
+  Querétaro                      → imagenes/escudos/ligamx/queretaro.png
+  Santos Laguna                  → imagenes/escudos/ligamx/santos-laguna.png
+  Tigres                         → imagenes/escudos/ligamx/tigres.png
+  Tijuana                        → imagenes/escudos/ligamx/tijuana.png
+  Toluca                         → imagenes/escudos/ligamx/toluca.png
+  Pumas                          → imagenes/escudos/ligamx/pumas.png
+
+J1 League   (imagenes/escudos/jleague/)
+  Avispa Fukuoka                 → imagenes/escudos/jleague/avispa-fukuoka.png
+  Cerezo Osaka                   → imagenes/escudos/jleague/cerezo-osaka.png
+  FC Machida Zelvia              → imagenes/escudos/jleague/fc-machida-zelvia.png
+  FC Tokyo                       → imagenes/escudos/jleague/fc-tokyo.png
+  Fagiano Okayama                → imagenes/escudos/jleague/fagiano-okayama.png
+  Gamba Osaka                    → imagenes/escudos/jleague/gamba-osaka.png
+  JEF United Chiba               → imagenes/escudos/jleague/jef-united-chiba.png
+  Kashima Antlers                → imagenes/escudos/jleague/kashima-antlers.png
+  Kashiwa Reysol                 → imagenes/escudos/jleague/kashiwa-reysol.png
+  Kawasaki Frontale              → imagenes/escudos/jleague/kawasaki-frontale.png
+  Kyoto Sanga                    → imagenes/escudos/jleague/kyoto-sanga.png
+  Mito HollyHock                 → imagenes/escudos/jleague/mito-hollyhock.png
+  Nagoya Grampus                 → imagenes/escudos/jleague/nagoya-grampus.png
+  Sanfrecce Hiroshima            → imagenes/escudos/jleague/sanfrecce-hiroshima.png
+  Shimizu S-Pulse                → imagenes/escudos/jleague/shimizu-s-pulse.png
+  Tokyo Verdy                    → imagenes/escudos/jleague/tokyo-verdy.png
+  Urawa Red Diamonds             → imagenes/escudos/jleague/urawa-red-diamonds.png
+  V-Varen Nagasaki               → imagenes/escudos/jleague/v-varen-nagasaki.png
+  Vissel Kobe                    → imagenes/escudos/jleague/vissel-kobe.png
+  Yokohama F. Marinos            → imagenes/escudos/jleague/yokohama-f-marinos.png
+
+Blue Lock   (imagenes/escudos/bluelock/)
+  Bastard München                → imagenes/escudos/bluelock/bastard-munchen.png
+  Manshine City                  → imagenes/escudos/bluelock/manshine-city.png
+  FC Barcha                      → imagenes/escudos/bluelock/fc-barcha.png
+  PXG                            → imagenes/escudos/bluelock/pxg.png
+  Ubers                          → imagenes/escudos/bluelock/ubers.png
+  Blue Lock Eleven               → imagenes/escudos/bluelock/blue-lock-eleven.png
+
+Liga Profesional   (imagenes/escudos/argentina/)
+  Aldosivi                       → imagenes/escudos/argentina/aldosivi.png
+  Argentinos Juniors             → imagenes/escudos/argentina/argentinos-juniors.png
+  Atlético Tucumán               → imagenes/escudos/argentina/atletico-tucuman.png
+  Banfield                       → imagenes/escudos/argentina/banfield.png
+  Barracas Central               → imagenes/escudos/argentina/barracas-central.png
+  Belgrano                       → imagenes/escudos/argentina/belgrano.png
+  Boca Juniors                   → imagenes/escudos/argentina/boca-juniors.png
+  Central Córdoba                → imagenes/escudos/argentina/central-cordoba.png
+  Defensa y Justicia             → imagenes/escudos/argentina/defensa-y-justicia.png
+  Deportivo Riestra              → imagenes/escudos/argentina/deportivo-riestra.png
+  Estudiantes de La Plata        → imagenes/escudos/argentina/estudiantes-de-la-plata.png
+  Estudiantes de Río Cuarto      → imagenes/escudos/argentina/estudiantes-de-rio-cuarto.png
+  Gimnasia La Plata              → imagenes/escudos/argentina/gimnasia-la-plata.png
+  Gimnasia de Mendoza            → imagenes/escudos/argentina/gimnasia-de-mendoza.png
+  Huracán                        → imagenes/escudos/argentina/huracan.png
+  Independiente                  → imagenes/escudos/argentina/independiente.png
+  Independiente Rivadavia        → imagenes/escudos/argentina/independiente-rivadavia.png
+  Instituto                      → imagenes/escudos/argentina/instituto.png
+  Lanús                          → imagenes/escudos/argentina/lanus.png
+  Newell's Old Boys              → imagenes/escudos/argentina/newells-old-boys.png
+  Platense                       → imagenes/escudos/argentina/platense.png
+  Racing Club                    → imagenes/escudos/argentina/racing-club.png
+  River Plate                    → imagenes/escudos/argentina/river-plate.png
+  Rosario Central                → imagenes/escudos/argentina/rosario-central.png
+  San Lorenzo                    → imagenes/escudos/argentina/san-lorenzo.png
+  Sarmiento                      → imagenes/escudos/argentina/sarmiento.png
+  Talleres                       → imagenes/escudos/argentina/talleres.png
+  Tigre                          → imagenes/escudos/argentina/tigre.png
+  Unión                          → imagenes/escudos/argentina/union.png
+  Vélez Sarsfield                → imagenes/escudos/argentina/velez-sarsfield.png
+
+Liga BetPlay   (imagenes/escudos/colombia/)
+  Águilas Doradas                → imagenes/escudos/colombia/aguilas-doradas.png
+  Alianza FC                     → imagenes/escudos/colombia/alianza-fc.png
+  América de Cali                → imagenes/escudos/colombia/america-de-cali.png
+  Atlético Bucaramanga           → imagenes/escudos/colombia/atletico-bucaramanga.png
+  Atlético Nacional              → imagenes/escudos/colombia/atletico-nacional.png
+  Boyacá Chicó                   → imagenes/escudos/colombia/boyaca-chico.png
+  Cúcuta Deportivo               → imagenes/escudos/colombia/cucuta-deportivo.png
+  Deportes Tolima                → imagenes/escudos/colombia/deportes-tolima.png
+  Deportivo Cali                 → imagenes/escudos/colombia/deportivo-cali.png
+  Deportivo Pasto                → imagenes/escudos/colombia/deportivo-pasto.png
+  Deportivo Pereira              → imagenes/escudos/colombia/deportivo-pereira.png
+  Fortaleza CEIF                 → imagenes/escudos/colombia/fortaleza-ceif.png
+  Independiente Medellín         → imagenes/escudos/colombia/independiente-medellin.png
+  Internacional de Bogotá        → imagenes/escudos/colombia/internacional-de-bogota.png
+  Jaguares de Córdoba            → imagenes/escudos/colombia/jaguares-de-cordoba.png
+  Junior de Barranquilla         → imagenes/escudos/colombia/junior-de-barranquilla.png
+  Llaneros                       → imagenes/escudos/colombia/llaneros.png
+  Millonarios                    → imagenes/escudos/colombia/millonarios.png
+  Once Caldas                    → imagenes/escudos/colombia/once-caldas.png
+  Santa Fe                       → imagenes/escudos/colombia/santa-fe.png
+
+Primera División   (imagenes/escudos/salvador/)
+  Águila                         → imagenes/escudos/salvador/aguila.png
+  Alianza                        → imagenes/escudos/salvador/alianza.png
+  Atlético Balboa                → imagenes/escudos/salvador/atletico-balboa.png
+  Cacahuatique                   → imagenes/escudos/salvador/cacahuatique.png
+  FAS                            → imagenes/escudos/salvador/fas.png
+  Fuerte San Francisco           → imagenes/escudos/salvador/fuerte-san-francisco.png
+  INCA-Aruba                     → imagenes/escudos/salvador/inca-aruba.png
+  Inter Santa Tecla              → imagenes/escudos/salvador/inter-santa-tecla.png
+  Isidro Metapán                 → imagenes/escudos/salvador/isidro-metapan.png
+  Luis Ángel Firpo               → imagenes/escudos/salvador/luis-angel-firpo.png
+  Municipal Limeño               → imagenes/escudos/salvador/municipal-limeno.png
+  Platense                       → imagenes/escudos/salvador/platense.png
+
+Brasileirão Série A   (imagenes/escudos/brasil/)
+  Athletico Paranaense           → imagenes/escudos/brasil/athletico-paranaense.png
+  Atlético Mineiro               → imagenes/escudos/brasil/atletico-mineiro.png
+  Bahia                          → imagenes/escudos/brasil/bahia.png
+  Botafogo                       → imagenes/escudos/brasil/botafogo.png
+  Chapecoense                    → imagenes/escudos/brasil/chapecoense.png
+  Corinthians                    → imagenes/escudos/brasil/corinthians.png
+  Coritiba                       → imagenes/escudos/brasil/coritiba.png
+  Cruzeiro                       → imagenes/escudos/brasil/cruzeiro.png
+  Flamengo                       → imagenes/escudos/brasil/flamengo.png
+  Fluminense                     → imagenes/escudos/brasil/fluminense.png
+  Grêmio                         → imagenes/escudos/brasil/gremio.png
+  Internacional                  → imagenes/escudos/brasil/internacional.png
+  Mirassol                       → imagenes/escudos/brasil/mirassol.png
+  Palmeiras                      → imagenes/escudos/brasil/palmeiras.png
+  Red Bull Bragantino            → imagenes/escudos/brasil/red-bull-bragantino.png
+  Remo                           → imagenes/escudos/brasil/remo.png
+  Santos                         → imagenes/escudos/brasil/santos.png
+  São Paulo                      → imagenes/escudos/brasil/sao-paulo.png
+  Vasco da Gama                  → imagenes/escudos/brasil/vasco-da-gama.png
+  Vitória                        → imagenes/escudos/brasil/vitoria.png
+
+Selecciones   (imagenes/escudos/selecciones/)
+  Argentina                      → imagenes/escudos/selecciones/argentina.png
+  Brasil                         → imagenes/escudos/selecciones/brasil.png
+  Uruguay                        → imagenes/escudos/selecciones/uruguay.png
+  Colombia                       → imagenes/escudos/selecciones/colombia.png
+  Chile                          → imagenes/escudos/selecciones/chile.png
+  Ecuador                        → imagenes/escudos/selecciones/ecuador.png
+  Perú                           → imagenes/escudos/selecciones/peru.png
+  México                         → imagenes/escudos/selecciones/mexico.png
+  Estados Unidos                 → imagenes/escudos/selecciones/estados-unidos.png
+  Canadá                         → imagenes/escudos/selecciones/canada.png
+  Costa Rica                     → imagenes/escudos/selecciones/costa-rica.png
+  El Salvador                    → imagenes/escudos/selecciones/el-salvador.png
+  Honduras                       → imagenes/escudos/selecciones/honduras.png
+  España                         → imagenes/escudos/selecciones/espana.png
+  Francia                        → imagenes/escudos/selecciones/francia.png
+  Alemania                       → imagenes/escudos/selecciones/alemania.png
+  Italia                         → imagenes/escudos/selecciones/italia.png
+  Inglaterra                     → imagenes/escudos/selecciones/inglaterra.png
+  Portugal                       → imagenes/escudos/selecciones/portugal.png
+  Países Bajos                   → imagenes/escudos/selecciones/paises-bajos.png
+  Bélgica                        → imagenes/escudos/selecciones/belgica.png
+  Croacia                        → imagenes/escudos/selecciones/croacia.png
+  Suiza                          → imagenes/escudos/selecciones/suiza.png
+  Dinamarca                      → imagenes/escudos/selecciones/dinamarca.png
+  Japón                          → imagenes/escudos/selecciones/japon.png
+  Corea del Sur                  → imagenes/escudos/selecciones/corea-del-sur.png
+  Australia                      → imagenes/escudos/selecciones/australia.png
+  Marruecos                      → imagenes/escudos/selecciones/marruecos.png
+  Senegal                        → imagenes/escudos/selecciones/senegal.png
+  Nigeria                        → imagenes/escudos/selecciones/nigeria.png
+  Egipto                         → imagenes/escudos/selecciones/egipto.png
+  Cabo Verde                     → imagenes/escudos/selecciones/cabo-verde.png
+
+NOTAS
+-----
+· Si una imagen falta o no carga, la tarjeta muestra su hueco con un
+  icono; el chip del hero y el panel usan el escudo de colores CSS.
+· Para usar una ruta distinta en un caso concreto, añade en index.html:
+    liga  →  logo:'imagenes/ligas/mi-logo.png'
+    equipo →  img:'imagenes/escudos/laliga/mi-escudo.png'
+· Puedes mezclar formatos usando esas rutas manuales.

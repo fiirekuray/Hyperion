@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05050f">
+<title>HYPERION · Liga</title>
+<meta name="description" content="Liga abierta de la comunidad HYPERION. Tabla por nombre de rol y escudo del equipo favorito.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/componentes.css">
+<link rel="stylesheet" href="css/paginas.css">
+</head>
+<body data-page="liga">
+<div id="topbar"></div>
+
+<main>
+  <div class="page-wrap">
+    <div class="page-head">
+      <p class="page-kicker">LIGA</p>
+      <h1 class="page-title">LIGA ABIERTA</h1>
+      <p class="page-sub">Clasificación por nombre de rol · el escudo es tu equipo favorito</p>
+    </div>
+    <div class="demo-note">Vista de ejemplo · la tabla real se actualizará con Supabase en las fases 6-8</div>
+
+    <div class="league-layout">
+      <div>
+        <div class="table-wrap">
+          <table class="standings" aria-label="Clasificación de la liga">
+            <thead>
+              <tr>
+                <th scope="col">#</th><th scope="col">Nombre</th><th scope="col">PJ</th><th scope="col" class="col-g">G</th><th scope="col" class="col-e">E</th><th scope="col" class="col-p">P</th>
+                <th scope="col" class="col-gf">GF</th><th scope="col" class="col-gc">GC</th><th scope="col" class="col-dg">DG</th><th scope="col">Pts</th><th scope="col">Pts/PJ</th><th scope="col" class="col-forma">Forma</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="provisional">
+          <h3>CLASIFICACIÓN PROVISIONAL · menos de 5 partidos</h3>
+          <div class="table-wrap">
+            <table class="standings" aria-label="Clasificación de la liga">
+              <thead>
+                <tr>
+                  <th scope="col">#</th><th scope="col">Nombre</th><th scope="col">PJ</th><th scope="col" class="col-g">G</th><th scope="col" class="col-e">E</th><th scope="col" class="col-p">P</th>
+                  <th scope="col" class="col-gf">GF</th><th scope="col" class="col-gc">GC</th><th scope="col" class="col-dg">DG</th><th scope="col">Pts</th><th scope="col">Pts/PJ</th><th scope="col" class="col-forma">Forma</th>
+                </tr>
+              </thead>
+              <tbody id="provisionalBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="league-actions">
+          <a class="btn gold" href="partido.html">VER PARTIDO DE EJEMPLO</a>
+          <a class="btn ghost" href="plantilla.html">EDITAR MI XI</a>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h3 class="side-title">EN LÍNEA</h3>
+        <div class="lobby-list" id="lobby"></div>
+        <p class="bench-note">Los retos y la tabla real llegarán con Supabase en las fases 6-8.</p>
+        <hr style="border:0;border-top:1px solid rgba(255,255,255,.08);margin:16px 0">
+        <h3 class="side-title">REGLAS</h3>
+        <p class="bench-note" style="text-align:left">
+          · 3 partidos por rival por semana cuentan para la tabla.<br>
+          · Los demás son amistosos.<br>
+          · Ranking por Pts/PJ.<br>
+          · Mínimo 5 partidos para la clasificación principal.<br>
+          · Desempates: DG, GF, enfrentamiento directo, nombre.
+        </p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script src="js/datos.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/efectos.js"></script>
+<script src="js/liga.js"></script>
+</body>
+</html>

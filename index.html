@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05050f">
+<title>HYPERION · Sobres de los Titanes</title>
+<meta name="description" content="Apertura de sobres de la comunidad de rol HYPERION. Un sobre, un set, una historia.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/componentes.css">
+<link rel="stylesheet" href="css/paginas.css">
+</head>
+<body data-page="sobres">
+<div id="topbar"></div>
+
+<main>
+  <!-- ══════════ SOBRES ══════════ -->
+  <section id="screen-packs" class="screen active">
+    <div class="hero">
+      <div class="hero-rays"></div>
+      <p class="hero-kicker">COMUNIDAD DE ROL</p>
+      <h1 class="hero-title">HYPERION</h1>
+      <p class="hero-sub">— Sobres de los Titanes —</p>
+      <p class="hero-desc">Abre el Sobre Dorado y descubre las cartas de la comunidad. Sin monedas ni rarezas: cada carta es una historia, cada set una nueva temporada.</p>
+      <div class="hero-team"><a class="my-team" id="heroTeamBtn" href="mi-club.html"></a></div>
+      <p class="hero-orn">❖</p>
+    </div>
+
+    <h2 class="section-title">ABRE TU SOBRE</h2>
+    <p class="section-sub">El Sobre Dorado contiene 5 cartas del pool actual</p>
+    <div class="packs-grid single" id="packsGrid"></div>
+
+    <div class="pack-set-line">
+      <span class="chip">SET DORADO</span>
+      <span class="chip">5 CARTAS</span>
+      <span class="chip">GRATIS</span>
+    </div>
+  </section>
+
+  <!-- ══════════ APERTURA ══════════ -->
+  <section id="screen-opening" class="screen">
+    <button id="skipBtn" class="btn ghost small hidden">SALTAR ▸</button>
+    <div class="opening-stage" id="openingStage">
+      <div class="pack-big-wrap" id="packBigWrap" role="button" tabindex="0" aria-label="Abrir el sobre">
+        <div class="pack-big" id="packBig"></div>
+        <p class="tap-hint" id="tapHint">TOCA EL SOBRE PARA ABRIRLO</p>
+      </div>
+      <div class="reveal-wrap" id="revealArea" role="button" tabindex="0" aria-label="Continuar">
+        <p class="reveal-pack-name" id="revealPackName"></p>
+        <div class="card-scene"><div class="card" id="currentCard"></div></div>
+        <p class="tap-hint small" id="continueHint">TOCA PARA CONTINUAR</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ RESUMEN ══════════ -->
+  <section id="screen-summary" class="screen">
+    <div class="wrap">
+      <h2 class="section-title">RESUMEN DEL SOBRE</h2>
+      <p class="summary-text" id="summaryText"></p>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="summary-actions">
+        <a href="coleccion.html" class="btn ghost">VER COLECCIÓN</a>
+        <button id="openAgain" class="btn gold">ABRIR OTRO</button>
+        <button id="backToPacks" class="btn ghost">VOLVER AL SOBRE</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/datos.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/efectos.js"></script>
+<script src="js/cartas.js"></script>
+<script src="js/perfil.js"></script>
+<script src="js/sobres.js"></script>
+</body>
+</html>
