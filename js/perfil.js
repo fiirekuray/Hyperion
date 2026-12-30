@@ -42,6 +42,7 @@ function renderPerfil(){
   if(sSobres) sSobres.textContent = fmt(state.packs);
   if(sCartas) sCartas.textContent = fmt(cartasColeccionadas());
   if(sPartidos) sPartidos.textContent = '0';
+  if(typeof onlineRenderEstado === 'function') onlineRenderEstado();
 }
 
 function initPerfil(){
@@ -54,6 +55,7 @@ function initPerfil(){
       perfil.nombre = valor;
       savePerfil();
       renderPerfil();
+      if(typeof onlineSincronizarPerfil === 'function') onlineSincronizarPerfil();
       toast(valor ? 'Nombre guardado' : 'Nombre restablecido');
       sClick();
     };

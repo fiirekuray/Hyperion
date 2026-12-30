@@ -96,6 +96,7 @@ function elegirEquipo(ligaId, nom){
   renderEquipos(search ? search.value : '');
   updateTeamCurrent();
   renderPerfil();
+  if(typeof onlineSincronizarPerfil === 'function') onlineSincronizarPerfil();
   toast('⚽ Tu equipo: ' + e.nom);
 }
 

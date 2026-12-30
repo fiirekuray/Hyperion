@@ -197,6 +197,7 @@ function showSummary(){
   state.packs++;
   saveState();
   updateHUD();
+  if(typeof onlineRegistrarSobre === 'function') onlineRegistrarSobre();
   if(ovrDe(best) >= 96) setTimeout(confettiBurst, 350);
   showScreen('summary');
 }
