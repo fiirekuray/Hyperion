@@ -361,6 +361,13 @@ async function onlineFinalizarPartido(partidoId, golesLocal, golesRival){
   });
 }
 
+/* Clasificación real: jugadores y partidos contados/finalizados */
+async function onlineLigaClasificacion(){
+  if(!onlineConfigurado()) throw new Error('Supabase no configurado');
+  const data = await onlineRpc('liga_clasificacion', {});
+  return (data && typeof data === 'object') ? data : { jugadores: [], partidos: [] };
+}
+
 function onlineRenderEstado(){
   const el = document.getElementById('onlineStatus');
   if(!el) return;

@@ -6,20 +6,10 @@
    - Mis partidos online (cuentan o amistosos)
    - Clasificación de ejemplo (la tabla real llega en la Fase 8)
    ════════════════════════════════════════════════════════════════ */
-const LIGA_DEMO = [
-  { nombre:'Hannah',  liga:'laliga',     equipo:'Real Madrid',            pj:12, g:8, e:2, p:2, gf:24, gc:12, forma:['w','w','d','w','l'] },
-  { nombre:'Aurelio', liga:'premier',    equipo:'Liverpool',              pj:11, g:7, e:2, p:2, gf:21, gc:10, forma:['w','d','w','w','d'] },
-  { nombre:'Kael',    liga:'bundesliga', equipo:'Bayern Múnich',          pj:10, g:6, e:1, p:3, gf:18, gc:13, forma:['w','l','w','d','w'] },
-  { nombre:'Mara',    liga:'ligue1',     equipo:'Paris Saint-Germain',    pj:9,  g:5, e:2, p:2, gf:16, gc:9,  forma:['w','w','l','d','w'] },
-  { nombre:'Nyx',     liga:'seriea',     equipo:'Inter',                  pj:12, g:6, e:4, p:2, gf:19, gc:11, forma:['d','w','d','w','w'] },
-  { nombre:'Vharen',  liga:'ligamx',     equipo:'Tigres',                 pj:8,  g:4, e:1, p:3, gf:12, gc:11, forma:['l','w','d','l','w'] },
-  { nombre:'Isolda',  liga:'argentina',  equipo:'River Plate',            pj:7,  g:3, e:2, p:2, gf:10, gc:9,  forma:['d','d','w','l','d'] },
-  { nombre:'Zephyr',  liga:'brasil',     equipo:'Flamengo',               pj:3,  g:2, e:0, p:1, gf:5,  gc:3,  forma:['w','w','l'] }
-];
-
 let ligaCargando = false;
 let ligaRepetir = false;
 let ligaPanel = null;
+let ligaClasificacion = null;
 
 function escHTML(v){
   return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
@@ -27,9 +17,9 @@ function escHTML(v){
   });
 }
 
-function ptsDe(p){ return p.g * 3 + p.e; }
+function ptsDe(p){ return p.pts; }
 function dgDe(p){ return p.gf - p.gc; }
-function ratioDe(p){ return p.pj ? ptsDe(p) / p.pj : 0; }
+function ratioDe(p){ return p.pj ? p.pts / p.pj : 0; }
 
 function crestRowHTML(p){
   const img = (p && p.liga && p.equipo) ? imgEquipo(p.liga, p.equipo) : null;
@@ -45,11 +35,12 @@ function formHTML(forma){
   }).join('') + '</div>';
 }
 
-function filaHTML(p, pos, provisional){
-  return '<tr' + (p.nombre === 'Hannah' ? ' class="me"' : '') + '>' +
+function filaHTML(p, pos, provisional, meId){
+  const equipo = p.equipo ? escHTML(p.equipo) : 'Sin equipo';
+  return '<tr' + (meId && p.id === meId ? ' class="me"' : '') + '>' +
     '<td class="pos' + (pos === 1 ? ' top' : '') + '">' + pos + '</td>' +
     '<td><div class="player-cell">' + crestRowHTML(p) +
-      '<div><span class="pname">' + escHTML(p.nombre) + '</span><small>' + escHTML(p.equipo) + '</small></div>' +
+      '<div><span class="pname">' + escHTML(p.nombre) + '</span><small>' + equipo + '</small></div>' +
     '</div></td>' +
     '<td>' + p.pj + '</td>' +
     '<td class="col-g">' + p.g + '</td>' +
@@ -64,27 +55,152 @@ function filaHTML(p, pos, provisional){
   '</tr>';
 }
 
-/* Clasificación de ejemplo (se reemplaza por la real en la Fase 8) */
-function renderLigaDemo(){
+/* ════════════════ FASE 8 · CLASIFICACIÓN REAL ════════════════ */
+
+/* Ordena por Pts/PJ, DG, GF y, si siguen empatados, mini-liga directa */
+function compararBase(a, b){
+  const izq = a.pts * b.pj;
+  const der = b.pts * a.pj;
+  if(izq !== der) return der - izq;
+  if(a.dg !== b.dg) return b.dg - a.dg;
+  if(a.gf !== b.gf) return b.gf - a.gf;
+  return 0;
+}
+function mismaBase(a, b){
+  return (a.pts * b.pj === b.pts * a.pj) && a.dg === b.dg && a.gf === b.gf;
+}
+function compararNombre(a, b){
+  return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', { sensitivity:'base' });
+}
+
+function ordenarTabla(filas, partidos){
+  const base = filas.slice().sort(function(a, b){
+    return compararBase(a, b) || compararNombre(a, b);
+  });
+  const salida = [];
+  let i = 0;
+  while(i < base.length){
+    let j = i + 1;
+    while(j < base.length && mismaBase(base[i], base[j])) j++;
+    const grupo = base.slice(i, j);
+    if(grupo.length > 1){
+      const ids = new Set(grupo.map(function(x){ return x.id; }));
+      const mini = {};
+      grupo.forEach(function(x){ mini[x.id] = { pts:0, gf:0, gc:0 }; });
+      (partidos || []).forEach(function(m){
+        if(!ids.has(m.local_id) || !ids.has(m.visitante_id)) return;
+        if(m.local_id === m.visitante_id) return;
+        const gl = Number(m.goles_local);
+        const gr = Number(m.goles_rival);
+        if(!isFinite(gl) || !isFinite(gr)) return;
+        const a = mini[m.local_id];
+        const b = mini[m.visitante_id];
+        if(!a || !b) return;
+        a.gf += gl; a.gc += gr;
+        b.gf += gr; b.gc += gl;
+        if(gl > gr) a.pts += 3;
+        else if(gl < gr) b.pts += 3;
+        else { a.pts += 1; b.pts += 1; }
+      });
+      grupo.sort(function(a, b){
+        const ma = mini[a.id];
+        const mb = mini[b.id];
+        return (mb.pts - ma.pts) ||
+          ((mb.gf - mb.gc) - (ma.gf - ma.gc)) ||
+          (mb.gf - ma.gf) ||
+          compararNombre(a, b);
+      });
+    }
+    salida.push.apply(salida, grupo);
+    i = j;
+  }
+  return salida;
+}
+
+/* Construye la tabla con todos los partidos contados y finalizados */
+function calcularClasificacion(data){
+  const jugadores = (data && data.jugadores) || [];
+  const partidos = ((data && data.partidos) || []).slice().sort(function(a, b){
+    const fa = a.finalizado_at || '';
+    const fb = b.finalizado_at || '';
+    if(fa < fb) return -1;
+    if(fa > fb) return 1;
+    return 0;
+  });
+  const mapa = {};
+  jugadores.forEach(function(j){
+    if(!j || !j.id) return;
+    mapa[j.id] = {
+      id: j.id,
+      nombre: j.nombre || 'JUGADOR',
+      equipo: j.equipo || null,
+      liga: j.liga || null,
+      pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, dg: 0, pts: 0, forma: []
+    };
+  });
+
+  partidos.forEach(function(m){
+    const local = mapa[m.local_id];
+    const visitante = mapa[m.visitante_id];
+    if(!local || !visitante) return;
+    const gl = Number(m.goles_local);
+    const gr = Number(m.goles_rival);
+    if(!isFinite(gl) || !isFinite(gr)) return;
+
+    local.pj++; visitante.pj++;
+    local.gf += gl; local.gc += gr;
+    visitante.gf += gr; visitante.gc += gl;
+
+    if(gl > gr){
+      local.g++; local.pts += 3; visitante.p++;
+      local.forma.push('w'); visitante.forma.push('l');
+    }else if(gl < gr){
+      visitante.g++; visitante.pts += 3; local.p++;
+      local.forma.push('l'); visitante.forma.push('w');
+    }else{
+      local.e++; visitante.e++;
+      local.pts += 1; visitante.pts += 1;
+      local.forma.push('d'); visitante.forma.push('d');
+    }
+  });
+
+  const filas = [];
+  Object.keys(mapa).forEach(function(id){
+    const f = mapa[id];
+    if(f.pj <= 0) return;
+    f.dg = f.gf - f.gc;
+    f.forma = f.forma.slice(-5).reverse(); // de la más reciente a la más antigua
+    filas.push(f);
+  });
+
+  return ordenarTabla(filas, partidos);
+}
+
+function renderClasificacionMensaje(texto){
+  const body = document.getElementById('standingsBody');
+  const prov = document.getElementById('provisionalBody');
+  const fila = '<tr><td colspan="12" class="empty-state">' + escHTML(texto) + '</td></tr>';
+  if(body) body.innerHTML = fila;
+  if(prov) prov.innerHTML = fila;
+}
+
+function renderClasificacion(data, perfil){
   const body = document.getElementById('standingsBody');
   const prov = document.getElementById('provisionalBody');
   if(!body) return;
 
-  const orden = LIGA_DEMO.slice().sort(function(a, b){
-    const r = ratioDe(b) - ratioDe(a);
-    if(Math.abs(r) > 0.0001) return r;
-    const d = dgDe(b) - dgDe(a);
-    if(d !== 0) return d;
-    if(b.gf !== a.gf) return b.gf - a.gf;
-    return a.nombre.localeCompare(b.nombre);
-  });
-  const clasificados = orden.filter(function(p){ return p.pj >= 5; });
-  const provisionales = orden.filter(function(p){ return p.pj < 5; });
+  const filas = calcularClasificacion(data);
+  const meId = perfil && perfil.id;
+  const principal = filas.filter(function(f){ return f.pj >= 5; });
+  const provisionales = filas.filter(function(f){ return f.pj < 5; });
 
-  body.innerHTML = clasificados.map(function(p, i){ return filaHTML(p, i + 1, false); }).join('');
+  body.innerHTML = principal.length
+    ? principal.map(function(p, i){ return filaHTML(p, i + 1, false, meId); }).join('')
+    : '<tr><td colspan="12" class="empty-state">Aún no hay jugadores con 5 partidos contados. La clasificación principal se llenará cuando completen el mínimo.</td></tr>';
+
   if(prov){
     prov.innerHTML = provisionales.length
-      ? provisionales.map(function(p){ return filaHTML(p, '—', true); }).join('')
+      ? provisionales.map(function(p){ return filaHTML(p, '—', true, meId); }).join('')
       : '<tr><td colspan="12" class="empty-state">Sin jugadores en clasificación provisional.</td></tr>';
   }
 }
@@ -124,6 +240,7 @@ function renderLigaOffline(){
   }
   renderMensajePanel('retosPanel', 'Sin conexión con Supabase.');
   renderMensajePanel('misPartidos', 'Sin conexión con Supabase.');
+  renderClasificacionMensaje('Sin conexión con Supabase.');
 }
 
 function renderLobby(panel){
@@ -311,6 +428,14 @@ async function refrescarLiga(){
     renderLobby(panel);
     renderRetos(panel);
     renderPartidos(panel);
+    try{
+      const clas = await onlineLigaClasificacion();
+      ligaClasificacion = clas;
+      renderClasificacion(clas, panel.perfil);
+    }catch(errClas){
+      console.warn('[Hyperion liga] clasificación:', onlineMensajeError(errClas));
+      renderClasificacionMensaje('No se pudo cargar la clasificación.');
+    }
     const nombre = (panel.perfil && panel.perfil.nombre) || 'JUGADOR';
     setLigaStatus('Conectado como ' + nombre + ' · retos y partidos al día', 'ok');
   }catch(err){
@@ -322,6 +447,7 @@ async function refrescarLiga(){
       if(lobby) lobby.innerHTML = '<p class="bench-note" style="text-align:left">No se pudo conectar con Supabase. Se reintentará automáticamente.</p>';
       renderMensajePanel('retosPanel', 'No se pudo conectar con Supabase.');
       renderMensajePanel('misPartidos', 'No se pudo conectar con Supabase.');
+      renderClasificacionMensaje('No se pudo conectar con Supabase.');
     }
   }finally{
     ligaCargando = false;
@@ -344,7 +470,7 @@ async function sincronizarLiga(){
 }
 
 async function initLiga(){
-  renderLigaDemo();
+  renderClasificacionMensaje('Cargando clasificación…');
   if(!ligaOnlineDisponible()){
     renderLigaOffline();
     return;

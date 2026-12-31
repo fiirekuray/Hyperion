@@ -24,7 +24,7 @@
       <h1 class="page-title">LIGA ABIERTA</h1>
       <p class="page-sub">Clasificación por nombre de rol · el escudo es tu equipo favorito</p>
     </div>
-    <div class="demo-note">Retos y partidos online activos · la clasificación real llegará en la Fase 8</div>
+    <div class="demo-note">Clasificación real · solo partidos contados (máx. 3 por rival y semana) · histórica acumulada</div>
 
     <div class="league-layout">
       <div>
@@ -42,7 +42,8 @@
           </div>
         </section>
 
-        <div class="table-wrap" aria-label="Clasificación de ejemplo">
+        <h3 class="side-title" id="clasificacionTitle">CLASIFICACIÓN</h3>
+        <div class="table-wrap" aria-label="Clasificación real de la liga">
           <table class="standings" aria-label="Clasificación de la liga">
             <thead>
               <tr>
@@ -50,7 +51,7 @@
                 <th scope="col" class="col-gf">GF</th><th scope="col" class="col-gc">GC</th><th scope="col" class="col-dg">DG</th><th scope="col">Pts</th><th scope="col">Pts/PJ</th><th scope="col" class="col-forma">Forma</th>
               </tr>
             </thead>
-            <tbody id="standingsBody"></tbody>
+            <tbody id="standingsBody"><tr><td colspan="12" class="empty-state">Cargando clasificación…</td></tr></tbody>
           </table>
         </div>
 
@@ -64,7 +65,7 @@
                   <th scope="col" class="col-gf">GF</th><th scope="col" class="col-gc">GC</th><th scope="col" class="col-dg">DG</th><th scope="col">Pts</th><th scope="col">Pts/PJ</th><th scope="col" class="col-forma">Forma</th>
                 </tr>
               </thead>
-              <tbody id="provisionalBody"></tbody>
+              <tbody id="provisionalBody"><tr><td colspan="12" class="empty-state">Cargando clasificación…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -87,6 +88,7 @@
         <p class="bench-note" style="text-align:left">
           · 3 partidos por rival por semana (lunes a domingo, hora Colombia) cuentan para la tabla.<br>
           · Los demás son amistosos.<br>
+          · Clasificación histórica: acumula todos los partidos contados.<br>
           · Ranking por Pts/PJ.<br>
           · Mínimo 5 partidos para la clasificación principal.<br>
           · Desempates: DG, GF, enfrentamiento directo, nombre.
