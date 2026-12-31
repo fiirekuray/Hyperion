@@ -248,8 +248,27 @@ body.confirm-open{overflow:hidden}
 .lobby-row .lname{flex:1;font:700 .82rem var(--font-ui);letter-spacing:.03em}
 .lobby-row .lteam{display:block;font:600 .62rem var(--font-ui);color:var(--muted);letter-spacing:.08em}
 .lobby-row .btn{padding:7px 12px;font-size:.72rem;border-radius:999px}
+.lobby-row .crest{width:28px;height:32px;flex:none}
 .online-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;flex:none}
+.online-dot.off{background:#64748b;box-shadow:none}
 .league-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.league-block{margin-bottom:20px}
+.league-block .side-title{margin-bottom:10px}
+.retos-panel,.partidos-panel{display:flex;flex-direction:column;gap:10px}
+.reto-row,.partido-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);flex-wrap:wrap}
+.reto-row .crest,.partido-row .crest{width:28px;height:32px;flex:none}
+.reto-row img,.partido-row img{width:28px;height:32px;object-fit:contain;flex:none}
+.reto-row .rinfo,.partido-row .rinfo{flex:1;min-width:150px}
+.reto-row .rtitle,.partido-row .rtitle{display:block;font:700 .84rem var(--font-ui);letter-spacing:.03em}
+.reto-row .rsub,.partido-row .rsub{display:block;font:600 .66rem var(--font-ui);color:var(--muted);letter-spacing:.06em;margin-top:3px;line-height:1.45}
+.reto-actions,.partido-actions{display:flex;gap:8px;flex-wrap:wrap}
+.reto-row .btn,.partido-row .btn{padding:7px 12px;font-size:.7rem;border-radius:999px}
+.match-score{font:800 1.05rem var(--font-title);letter-spacing:.06em;color:var(--gold2);white-space:nowrap}
+.badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font:800 .58rem var(--font-ui);letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(255,255,255,.16);color:var(--muted);white-space:nowrap}
+.badge.cuenta{color:var(--gold2);border-color:rgba(246,196,69,.45);background:rgba(246,196,69,.09)}
+.badge.enjuego{color:#67e8f9;border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.08)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.25)}
+.lobby-list .empty-state,.retos-panel .empty-state,.partidos-panel .empty-state{margin:0;text-align:left}
 
 /* ══════════════ PARTIDO ══════════════ */
 .match-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:22px;align-items:start}

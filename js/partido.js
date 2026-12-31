@@ -45,6 +45,8 @@ const viewer = {
   nextIndex: 0,
   raf: null
 };
+let onlineGuardando = false;
+let onlineError = false;
 
 function mpCardHTML(c, team, coords){
   const x = coords && coords.x != null ? coords.x : 50;
@@ -636,7 +638,7 @@ function updateControls(){
     demo.textContent = viewer.playing ? 'PAUSA' : (!viewer.finished ? 'REANUDAR' : (viewer.hasPlayed ? 'REPRODUCIR DE NUEVO' : 'REPRODUCIR'));
   }
   if(skip) skip.classList.toggle('hidden', viewer.finished);
-  if(nuevo) nuevo.classList.toggle('hidden', !viewer.finished);
+  if(nuevo) nuevo.classList.toggle('hidden', !viewer.finished || !!(viewer.data && viewer.data.online));
 }
 
 function mostrarPreview(local, rival){
@@ -678,6 +680,8 @@ function finalizarVista(hasPlayed){
   renderStats(r.stats.local, r.stats.rival);
   ocultarPopupGol();
   updateControls();
+  if(hasPlayed) registrarResultadoOnline();
+  else actualizarEstadoOnline();
 }
 
 function startPlayback(){
@@ -699,6 +703,10 @@ function startPlayback(){
   renderStats(null, null);
   ocultarPopupGol();
   iniciarCoreografia();
+  if(viewer.data.online){
+    onlineError = false;
+    actualizarEstadoOnline();
+  }
   if(RM){ finalizarVista(true); return; }
   viewer.playing = true;
   viewer.startedAt = performance.now();
@@ -885,11 +893,171 @@ function onSkip(){
 }
 
 function onNuevo(){
+  if(viewer.data && viewer.data.online) return;
   if(!localActual){ toast('Completa tu XI antes de simular'); return; }
   simularNuevo();
 }
 
-function initPartido(){
+function getOnlineMatchId(){
+  try{ return new URLSearchParams(window.location.search).get('online'); }catch(e){ return null; }
+}
+
+function reconstruirEquipoOnline(side){
+  const xi = reconstruirXI((side && side.xi) || []);
+  return {
+    nombre: (side && side.nombre) || 'JUGADOR',
+    liga: (side && side.liga) || null,
+    equipo: (side && side.equipo) || null,
+    form: (side && FORMACIONES_PARTIDO[side.formacion]) ? side.formacion : '4-3-3',
+    xi: xi
+  };
+}
+
+async function cargarPartidoOnline(id){
+  if(typeof onlinePartidoObtener !== 'function') throw new Error('Sin conexión con Supabase');
+  const data = await onlinePartidoObtener(id);
+  if(!data || !data.local || !data.visitante) throw new Error('Partido no encontrado');
+  const local = reconstruirEquipoOnline(data.local);
+  const rival = reconstruirEquipoOnline(data.visitante);
+  if(local.xi.length < 11 || rival.xi.length < 11) throw new Error('XI inválido');
+
+  const result = simularPartido({
+    seed: data.seed,
+    local: { nombre: local.nombre, form: local.form, xi: local.xi },
+    rival: { nombre: rival.nombre, form: rival.form, xi: rival.xi }
+  });
+  if(data.estado === 'finalizado' && data.goles_local != null && data.goles_rival != null){
+    result.goles = { local: data.goles_local, rival: data.goles_rival };
+  }
+
+  return {
+    local: local,
+    rival: rival,
+    result: result,
+    timeline: construirTimeline(result.eventos),
+    online: {
+      id: data.id,
+      estado: data.estado,
+      cuenta: !!data.cuenta,
+      semana: data.semana,
+      soy_local: !!data.soy_local,
+      soy_visitante: !!data.soy_visitante,
+      participante: !!data.participante,
+      goles_local: data.goles_local,
+      goles_rival: data.goles_rival
+    }
+  };
+}
+
+function actualizarEstadoOnline(){
+  const el = document.getElementById('matchOnlineStatus');
+  if(!el) return;
+  const o = viewer.data && viewer.data.online;
+  if(!o){ el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+
+  let txt = '';
+  let estado = 'local';
+  if(o.estado === 'finalizado'){
+    txt = 'Partido online finalizado · ' + (o.cuenta ? 'cuenta para la liga' : 'amistoso');
+    estado = 'ok';
+  }else if(onlineGuardando){
+    txt = 'Guardando resultado en la liga…';
+    estado = 'sync';
+  }else if(onlineError){
+    txt = 'No se pudo guardar el resultado · reintenta desde Liga';
+    estado = 'error';
+  }else{
+    txt = 'Partido online · ' + (o.cuenta ? 'cuenta para la liga' : 'amistoso') + ' · el resultado se registrará al terminar';
+  }
+  el.textContent = txt;
+  el.dataset.estado = estado;
+}
+
+function registrarResultadoOnline(){
+  if(!viewer.data || !viewer.data.online) return;
+  const o = viewer.data.online;
+  if(o.estado === 'finalizado' || onlineGuardando) return;
+  if(typeof onlineFinalizarPartido !== 'function') return;
+
+  const g = viewer.data.result.goles || { local: 0, rival: 0 };
+  onlineGuardando = true;
+  onlineError = false;
+  actualizarEstadoOnline();
+
+  onlineFinalizarPartido(o.id, g.local, g.rival).then(function(data){
+    if(data && data.id){
+      o.estado = 'finalizado';
+      o.goles_local = data.goles_local;
+      o.goles_rival = data.goles_rival;
+      toast(o.cuenta ? 'Resultado registrado · cuenta para la liga' : 'Resultado registrado · amistoso');
+    }
+  }).catch(function(err){
+    onlineError = true;
+    toast('No se pudo registrar el resultado · vuelve a intentarlo desde Liga');
+    console.warn('[Hyperion partido online]', typeof onlineMensajeError === 'function' ? onlineMensajeError(err) : err);
+  }).finally(function(){
+    onlineGuardando = false;
+    actualizarEstadoOnline();
+  });
+}
+
+async function initPartidoOnline(id){
+  viewer.data = null;
+  localActual = null;
+  rivalActual = null;
+  const sub = document.getElementById('matchSub');
+  const feed = document.getElementById('matchFeed');
+  const demo = document.getElementById('btnDemo');
+  renderTeams(null, null);
+  if(sub) sub.textContent = 'Cargando partido online…';
+  if(feed) feed.innerHTML = '<p class="bench-note" style="text-align:left">Cargando partido online…</p>';
+  if(demo){ demo.disabled = true; demo.textContent = 'CARGANDO…'; }
+  actualizarEstadoOnline();
+
+  try{
+    const data = await cargarPartidoOnline(id);
+    viewer.data = data;
+    localActual = data.local;
+    rivalActual = data.rival;
+    renderTeams(data.local, data.rival);
+    actualizarEstadoOnline();
+    if(data.online.estado === 'en_juego'){
+      startPlayback();
+    }else{
+      finalizarVista(false);
+    }
+  }catch(err){
+    const msg = typeof onlineMensajeError === 'function' ? onlineMensajeError(err) : 'No se pudo cargar el partido';
+    console.warn('[Hyperion partido online]', err);
+    if(sub) sub.textContent = 'Partido online no disponible';
+    if(feed){
+      feed.innerHTML = '<p class="bench-note" style="text-align:left">No se pudo cargar el partido online. <a href="liga.html" style="color:var(--gold2)">Volver a la Liga</a></p>';
+    }
+    if(demo){ demo.disabled = true; demo.textContent = 'NO DISPONIBLE'; }
+    const skip = document.getElementById('btnSkip');
+    const nuevo = document.getElementById('btnNuevo');
+    if(skip) skip.classList.add('hidden');
+    if(nuevo) nuevo.classList.add('hidden');
+    actualizarEstadoOnline();
+    toast(msg);
+  }
+}
+
+async function initPartido(){
+  const btn = document.getElementById('btnDemo');
+  if(btn) btn.addEventListener('click', onPrimary);
+  const skip = document.getElementById('btnSkip');
+  if(skip) skip.addEventListener('click', onSkip);
+  const nuevo = document.getElementById('btnNuevo');
+  if(nuevo) nuevo.addEventListener('click', onNuevo);
+
+  const onlineId = getOnlineMatchId();
+  if(onlineId){
+    await initPartidoOnline(onlineId);
+    return;
+  }
+
   const mi = cargarMiXI();
   const last = cargarUltimo();
   if(mi) localActual = construirLocal(mi);
@@ -918,13 +1086,6 @@ function initPartido(){
     const sub = document.getElementById('matchSub');
     if(sub) sub.textContent = 'Completa tu XI para simular · ve a Plantilla';
   }
-
-  const btn = document.getElementById('btnDemo');
-  if(btn) btn.addEventListener('click', onPrimary);
-  const skip = document.getElementById('btnSkip');
-  if(skip) skip.addEventListener('click', onSkip);
-  const nuevo = document.getElementById('btnNuevo');
-  if(nuevo) nuevo.addEventListener('click', onNuevo);
 }
 
 document.addEventListener('DOMContentLoaded', initPartido);

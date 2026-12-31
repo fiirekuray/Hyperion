@@ -111,6 +111,12 @@ function guardarAlineacion(){
   });
   sClick();
   toast('XI guardado · ' + llenos + ' / 11');
+  if(typeof onlineGuardarEquipo === 'function' && llenos === 11){
+    onlineGuardarEquipo().then(function(r){
+      if(r && !r.ok && !r.local) toast('XI guardado en local · no se pudo sincronizar');
+      else if(r && r.ok) toast('XI sincronizado para retos online');
+    });
+  }
 }
 
 function initPlantilla(){

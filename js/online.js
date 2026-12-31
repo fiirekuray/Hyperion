@@ -85,6 +85,7 @@ function onlineMensajeError(err){
 }
 
 async function onlineRpc(nombre, body){
+  if(!onlineConfigurado()) throw new Error('Supabase no configurado');
   const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   const timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, ONLINE_TIMEOUT_MS) : null;
   try{
@@ -234,6 +235,130 @@ function onlineRegistrarSobre(){
   onlineGuardarIdentidad(id);
   onlineRenderEstado();
   return onlineProcesarPendientes();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   FASE 7 · LIGA ONLINE: EQUIPO, RETOS Y PARTIDOS
+   ════════════════════════════════════════════════════════════════ */
+
+async function onlinePerfilListo(){
+  const p = await onlineSincronizarPerfil();
+  if(!p) throw new Error(onlineEstado.error || 'Sin conexión con Supabase');
+  return p;
+}
+
+function onlineClaveActual(){
+  return onlineAsegurarIdentidad().key;
+}
+
+/* Sube el XI local (11 titulares + formación) para que otros puedan retarnos */
+async function onlineGuardarEquipo(){
+  if(!onlineConfigurado()) return { ok:false, local:true, error:'Supabase no configurado' };
+  const saved = leerXI();
+  if(!saved || !Array.isArray(saved.slots)) return { ok:false, error:'Completa tu XI' };
+
+  const form = (typeof FORMACIONES !== 'undefined' && FORMACIONES[saved.form]) ? saved.form : '4-3-3';
+  const xi = [];
+  const vistos = new Set();
+  saved.slots.slice(0, 11).forEach(function(k){
+    if(typeof k !== 'string') return;
+    const c = (typeof CARTAS !== 'undefined')
+      ? CARTAS.find(function(x){ return claveCarta(x) === k; })
+      : null;
+    if(!c) return;
+    const per = c.personaje || c.nom;
+    if(vistos.has(per)) return;
+    vistos.add(per);
+    xi.push(claveCarta(c));
+  });
+  if(xi.length < 11) return { ok:false, error:'Completa tu XI' };
+
+  try{
+    await onlinePerfilListo();
+    const data = await onlineRpc('equipo_guardar', {
+      p_key: onlineClaveActual(),
+      p_formacion: form,
+      p_xi: xi
+    });
+    onlineEstado.ok = true;
+    onlineEstado.error = null;
+    return { ok:true, equipo:data };
+  }catch(err){
+    const msg = onlineMensajeError(err);
+    onlineEstado.ok = false;
+    onlineEstado.error = msg;
+    console.warn('[Hyperion online] equipo:', msg);
+    return { ok:false, error:msg };
+  }
+}
+
+/* Latido para el indicador "en línea" */
+async function onlineLatido(){
+  if(!onlineConfigurado()) return null;
+  try{
+    let data = await onlineRpc('latido', { p_key: onlineClaveActual() });
+    if(!data || !data.id){
+      data = await onlinePerfilListo();
+    }else{
+      onlineEstado.ok = true;
+      onlineEstado.error = null;
+      onlineEstado.profile = data;
+      onlineRenderEstado();
+    }
+    return data;
+  }catch(err){
+    onlineEstado.ok = false;
+    onlineEstado.error = onlineMensajeError(err);
+    onlineRenderEstado();
+    return null;
+  }
+}
+
+/* Panel completo de la liga para el jugador actual */
+async function onlineLigaPanel(){
+  if(!onlineConfigurado()) throw new Error('Supabase no configurado');
+  await onlinePerfilListo();
+  const data = await onlineRpc('liga_panel', { p_key: onlineClaveActual() });
+  if(!data || !data.perfil) throw new Error('No se pudo cargar la liga');
+  onlineEstado.ok = true;
+  onlineEstado.error = null;
+  onlineEstado.profile = data.perfil;
+  onlineRenderEstado();
+  return data;
+}
+
+async function onlineRetar(rivalId){
+  await onlinePerfilListo();
+  return onlineRpc('reto_crear', { p_key: onlineClaveActual(), p_rival_id: rivalId });
+}
+
+async function onlineAceptarReto(retoId){
+  await onlinePerfilListo();
+  return onlineRpc('reto_aceptar', { p_key: onlineClaveActual(), p_reto_id: retoId });
+}
+
+async function onlineRechazarReto(retoId){
+  await onlinePerfilListo();
+  return onlineRpc('reto_rechazar', { p_key: onlineClaveActual(), p_reto_id: retoId });
+}
+
+async function onlineCancelarReto(retoId){
+  await onlinePerfilListo();
+  return onlineRpc('reto_cancelar', { p_key: onlineClaveActual(), p_reto_id: retoId });
+}
+
+async function onlinePartidoObtener(partidoId){
+  const id = onlineLeerIdentidad();
+  return onlineRpc('partido_obtener', { p_key: id.key || null, p_partido_id: partidoId });
+}
+
+async function onlineFinalizarPartido(partidoId, golesLocal, golesRival){
+  return onlineRpc('partido_finalizar', {
+    p_key: onlineClaveActual(),
+    p_partido_id: partidoId,
+    p_goles_local: golesLocal,
+    p_goles_rival: golesRival
+  });
 }
 
 function onlineRenderEstado(){

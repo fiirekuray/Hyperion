@@ -24,11 +24,25 @@
       <h1 class="page-title">LIGA ABIERTA</h1>
       <p class="page-sub">Clasificación por nombre de rol · el escudo es tu equipo favorito</p>
     </div>
-    <div class="demo-note">Vista de ejemplo · la tabla real se actualizará con Supabase en las fases 6-8</div>
+    <div class="demo-note">Retos y partidos online activos · la clasificación real llegará en la Fase 8</div>
 
     <div class="league-layout">
       <div>
-        <div class="table-wrap">
+        <section class="league-block" aria-labelledby="retosTitle">
+          <h3 class="side-title" id="retosTitle">RETOS</h3>
+          <div class="retos-panel" id="retosPanel">
+            <p class="empty-state">Cargando retos…</p>
+          </div>
+        </section>
+
+        <section class="league-block" aria-labelledby="partidosTitle">
+          <h3 class="side-title" id="partidosTitle">MIS PARTIDOS</h3>
+          <div class="partidos-panel" id="misPartidos">
+            <p class="empty-state">Cargando partidos…</p>
+          </div>
+        </section>
+
+        <div class="table-wrap" aria-label="Clasificación de ejemplo">
           <table class="standings" aria-label="Clasificación de la liga">
             <thead>
               <tr>
@@ -62,13 +76,16 @@
       </div>
 
       <aside class="panel">
-        <h3 class="side-title">EN LÍNEA</h3>
-        <div class="lobby-list" id="lobby"></div>
-        <p class="bench-note">Los retos y la tabla real llegarán con Supabase en las fases 6-8.</p>
+        <h3 class="side-title">JUGADORES</h3>
+        <div class="lobby-list" id="lobby">
+          <p class="bench-note" style="text-align:left">Cargando jugadores…</p>
+        </div>
+        <p class="online-status" id="ligaStatus" data-estado="sync" role="status" aria-live="polite">Conectando con Supabase…</p>
+        <p class="bench-note" style="text-align:left">Para retar a alguien, ambos deben tener su XI guardado en Plantilla. El reto se acepta o se rechaza desde esta pantalla.</p>
         <hr style="border:0;border-top:1px solid rgba(255,255,255,.08);margin:16px 0">
         <h3 class="side-title">REGLAS</h3>
         <p class="bench-note" style="text-align:left">
-          · 3 partidos por rival por semana cuentan para la tabla.<br>
+          · 3 partidos por rival por semana (lunes a domingo, hora Colombia) cuentan para la tabla.<br>
           · Los demás son amistosos.<br>
           · Ranking por Pts/PJ.<br>
           · Mínimo 5 partidos para la clasificación principal.<br>
