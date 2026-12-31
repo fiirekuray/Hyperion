@@ -37,7 +37,10 @@ function formHTML(forma){
 
 function filaHTML(p, pos, provisional, meId){
   const equipo = p.equipo ? escHTML(p.equipo) : 'Sin equipo';
-  return '<tr' + (meId && p.id === meId ? ' class="me"' : '') + '>' +
+  const clases = [];
+  if(meId && p.id === meId) clases.push('me');
+  clases.push('fila-clickable');
+  return '<tr class="' + clases.join(' ') + '" data-jugador-id="' + escHTML(p.id) + '" tabindex="0">' +
     '<td class="pos' + (pos === 1 ? ' top' : '') + '">' + pos + '</td>' +
     '<td><div class="player-cell">' + crestRowHTML(p) +
       '<div><span class="pname">' + escHTML(p.nombre) + '</span><small>' + equipo + '</small></div>' +
@@ -191,6 +194,13 @@ function renderClasificacion(data, perfil){
 
   const filas = calcularClasificacion(data);
   const meId = perfil && perfil.id;
+  if(!filas.length){
+    const vacio = '<tr><td colspan="12" class="empty-state">No hay ningún equipo en ese momento.</td></tr>';
+    body.innerHTML = vacio;
+    if(prov) prov.innerHTML = vacio;
+    return;
+  }
+
   const principal = filas.filter(function(f){ return f.pj >= 5; });
   const provisionales = filas.filter(function(f){ return f.pj < 5; });
 
@@ -203,6 +213,8 @@ function renderClasificacion(data, perfil){
       ? provisionales.map(function(p){ return filaHTML(p, '—', true, meId); }).join('')
       : '<tr><td colspan="12" class="empty-state">Sin jugadores en clasificación provisional.</td></tr>';
   }
+
+  activarFilasJugador();
 }
 
 /* ════════════════ FASE 7 · ONLINE ════════════════ */
@@ -227,6 +239,15 @@ function fechaCorta(iso){
   }catch(e){ return ''; }
 }
 
+function fechaLarga(iso){
+  if(!iso) return '';
+  try{
+    const d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('es-CO', { day:'2-digit', month:'short', year:'numeric' });
+  }catch(e){ return ''; }
+}
+
 function renderMensajePanel(id, texto){
   const box = document.getElementById(id);
   if(box) box.innerHTML = '<p class="empty-state">' + escHTML(texto) + '</p>';
@@ -248,29 +269,24 @@ function renderLobby(panel){
   if(!lobby) return;
   const lista = (panel && panel.lobby) || [];
   if(!lista.length){
-    lobby.innerHTML = '<p class="bench-note" style="text-align:left">Aún no hay otros jugadores registrados. Cuando alguien entre a MI CLUB o abra un sobre aparecerá aquí.</p>';
+    lobby.innerHTML = '<p class="empty-state" style="text-align:left">No hay ningún equipo en ese momento.</p>';
     return;
   }
   lobby.innerHTML = lista.map(function(p){
     const nombre = escHTML(p.nombre);
     const equipo = p.equipo ? escHTML(p.equipo) : 'Sin equipo favorito';
     const enLinea = !!p.en_linea;
-    const puedeRetar = !!p.tiene_xi;
-    const tituloBoton = puedeRetar ? ('Retar a ' + nombre) : 'Aún no tiene XI guardado';
-    return '<div class="lobby-row">' +
+    const titulo = (p.tiene_xi ? '' : 'Sin XI guardado · ') + 'Ver ficha de ' + nombre;
+    return '<button type="button" class="lobby-row lobby-btn" data-jugador-id="' + escHTML(p.id) + '" title="' + titulo + '">' +
       crestRowHTML(p) +
-      '<div class="lname">' + nombre + '<span class="lteam">' + equipo + '</span></div>' +
+      '<span class="lname">' + nombre + '<span class="lteam">' + equipo + '</span></span>' +
       '<span class="online-dot' + (enLinea ? '' : ' off') + '" title="' + (enLinea ? 'En línea' : 'Sin actividad reciente') + '"></span>' +
-      '<button type="button" class="btn ghost small retar" data-id="' + escHTML(p.id) + '" data-nombre="' + nombre + '"' +
-        (puedeRetar ? '' : ' disabled') + ' title="' + tituloBoton + '">RETAR</button>' +
-    '</div>';
+      '<span class="lobby-go">VER ▸</span>' +
+    '</button>';
   }).join('');
 
-  $$('.retar').forEach(function(b){
-    b.addEventListener('click', function(){
-      if(b.disabled) return;
-      enviarReto(b.dataset.id, b.dataset.nombre, b);
-    });
+  $$('.lobby-btn').forEach(function(b){
+    b.addEventListener('click', function(){ abrirFichaJugador(b.dataset.jugadorId); });
   });
 }
 
@@ -411,6 +427,371 @@ function renderPartidos(panel){
   });
 }
 
+/* ════════════════ FASE 9 · FICHA PÚBLICA DE JUGADOR ════════════════ */
+let fichaActual = null;
+let fichaUltimoFoco = null;
+
+function activarFilasJugador(){
+  $$('.fila-clickable[data-jugador-id]').forEach(function(tr){
+    tr.addEventListener('click', function(){ abrirFichaJugador(tr.dataset.jugadorId); });
+    tr.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        abrirFichaJugador(tr.dataset.jugadorId);
+      }
+    });
+  });
+}
+
+function jugadorBase(id){
+  if(ligaPanel && ligaPanel.perfil && ligaPanel.perfil.id === id){
+    return Object.assign({ esYo:true }, ligaPanel.perfil);
+  }
+  const deLobby = ligaPanel && (ligaPanel.lobby || []).find(function(p){ return p.id === id; });
+  if(deLobby) return deLobby;
+  const deTabla = ligaClasificacion && (ligaClasificacion.jugadores || []).find(function(p){ return p.id === id; });
+  return deTabla || null;
+}
+
+function mapaJugadores(){
+  const map = {};
+  const add = function(j){
+    if(!j || !j.id) return;
+    map[j.id] = Object.assign({}, map[j.id] || {}, j);
+  };
+  ((ligaClasificacion && ligaClasificacion.jugadores) || []).forEach(add);
+  if(ligaPanel){
+    if(ligaPanel.perfil) add(ligaPanel.perfil);
+    (ligaPanel.lobby || []).forEach(add);
+  }
+  return map;
+}
+
+function fichaPerfilActual(){
+  return Object.assign({}, (fichaActual && fichaActual.base) || {}, (fichaActual && fichaActual.perfil) || {});
+}
+
+function iniciarFichaEventos(){
+  const modal = document.getElementById('playerModal');
+  if(!modal) return;
+  const close = document.getElementById('pmClose');
+  if(close) close.addEventListener('click', cerrarFichaJugador);
+  modal.querySelectorAll('[data-player-close]').forEach(function(el){
+    el.addEventListener('click', cerrarFichaJugador);
+  });
+  modal.querySelectorAll('.pm-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){ activarTabFicha(tab.dataset.tab, true); });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && fichaActual) cerrarFichaJugador();
+  });
+}
+
+function abrirFichaJugador(id){
+  if(!id) return;
+  const modal = document.getElementById('playerModal');
+  if(!modal) return;
+  const base = jugadorBase(id);
+  if(!base){ toast('Jugador no encontrado'); return; }
+
+  fichaUltimoFoco = document.activeElement;
+  fichaActual = {
+    id: id, base: base, perfil: null, equipo: null,
+    cargando: true, error: null, tab: 'perfil'
+  };
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
+  activarTabFicha('perfil', false);
+  const close = document.getElementById('pmClose');
+  if(close) close.focus();
+
+  if(typeof onlineLigaJugador !== 'function'){
+    fichaActual.cargando = false;
+    fichaActual.error = 'Sin conexión con Supabase';
+    renderFichaJugador();
+    return;
+  }
+
+  onlineLigaJugador(id).then(function(data){
+    if(!fichaActual || fichaActual.id !== id) return;
+    fichaActual.perfil = data.perfil || null;
+    fichaActual.equipo = data.equipo || null;
+    fichaActual.cargando = false;
+    fichaActual.error = null;
+    renderFichaJugador();
+  }).catch(function(err){
+    if(!fichaActual || fichaActual.id !== id) return;
+    fichaActual.cargando = false;
+    fichaActual.error = onlineMensajeError(err);
+    renderFichaJugador();
+    toast('No se pudo cargar la ficha completa');
+  });
+}
+
+function cerrarFichaJugador(){
+  const modal = document.getElementById('playerModal');
+  if(!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+  fichaActual = null;
+  if(fichaUltimoFoco && typeof fichaUltimoFoco.focus === 'function'){
+    try{ fichaUltimoFoco.focus(); }catch(e){}
+  }
+  fichaUltimoFoco = null;
+}
+
+function activarTabFicha(tab, enfocar){
+  if(!fichaActual) return;
+  if(['perfil', 'carrera', 'cartas'].indexOf(tab) === -1) tab = 'perfil';
+  fichaActual.tab = tab;
+
+  const modal = document.getElementById('playerModal');
+  if(!modal) return;
+  modal.querySelectorAll('.pm-tab').forEach(function(b){
+    const activo = b.dataset.tab === tab;
+    b.classList.toggle('active', activo);
+    b.setAttribute('aria-selected', activo ? 'true' : 'false');
+    b.tabIndex = activo ? 0 : -1;
+    if(activo && enfocar) b.focus();
+  });
+  const paneles = { perfil:'pmPanelPerfil', carrera:'pmPanelCarrera', cartas:'pmPanelCartas' };
+  Object.keys(paneles).forEach(function(k){
+    const p = document.getElementById(paneles[k]);
+    if(p) p.classList.toggle('active', k === tab);
+  });
+  renderFichaJugador();
+}
+
+function renderFichaJugador(){
+  if(!fichaActual) return;
+  renderFichaCabecera();
+  renderFichaAcciones();
+  if(fichaActual.tab === 'carrera') renderFichaCarrera();
+  else if(fichaActual.tab === 'cartas') renderFichaCartas();
+  else renderFichaPerfil();
+}
+
+function renderFichaCabecera(){
+  const j = fichaPerfilActual();
+  const esYo = !!(fichaActual.base && fichaActual.base.esYo);
+  const crest = document.getElementById('pmCrest');
+  const kicker = document.getElementById('pmKicker');
+  const name = document.getElementById('pmName');
+  const team = document.getElementById('pmTeam');
+  const online = document.getElementById('pmOnline');
+
+  if(crest) crest.innerHTML = crestRowHTML(j);
+  if(kicker) kicker.textContent = esYo ? 'TU FICHA' : 'FICHA DE JUGADOR';
+  if(name) name.textContent = j.nombre || 'JUGADOR';
+  if(team){
+    const e = (j.liga && j.equipo) ? equipoDe(j.liga, j.equipo) : null;
+    const l = (j.liga) ? ligaDe(j.liga) : null;
+    team.textContent = e ? (e.nom + (l ? ' · ' + l.nombre : '')) : 'Sin equipo favorito';
+  }
+  if(online){
+    if(esYo){
+      online.innerHTML = '<span class="online-dot"></span> TÚ';
+    }else{
+      let enLinea = !!j.en_linea;
+      if(j.last_seen_at){
+        const t = new Date(j.last_seen_at).getTime();
+        enLinea = isFinite(t) && (Date.now() - t) < 5 * 60 * 1000;
+      }
+      online.innerHTML = '<span class="online-dot' + (enLinea ? '' : ' off') + '"></span> ' + (enLinea ? 'EN LÍNEA' : 'SIN ACTIVIDAD');
+    }
+  }
+}
+
+function renderFichaAcciones(){
+  const box = document.getElementById('pmActions');
+  if(!box || !fichaActual) return;
+  const j = fichaPerfilActual();
+  const esYo = !!(fichaActual.base && fichaActual.base.esYo);
+
+  if(esYo){
+    box.innerHTML = '<span class="pm-action-note">Esta es tu ficha pública. Así te ven los demás jugadores.</span>';
+    return;
+  }
+
+  const recibido = (ligaPanel && (ligaPanel.recibidos || []).find(function(r){
+    return r.jugador && r.jugador.id === fichaActual.id;
+  })) || null;
+  const enviado = (ligaPanel && (ligaPanel.enviados || []).find(function(r){
+    return r.jugador && r.jugador.id === fichaActual.id;
+  })) || null;
+  const nombre = escHTML(j.nombre || 'JUGADOR');
+
+  let tieneXI;
+  if(fichaActual.perfil || !fichaActual.cargando) tieneXI = !!fichaActual.equipo;
+  else tieneXI = !!(fichaActual.base && fichaActual.base.tiene_xi);
+
+  if(recibido){
+    box.innerHTML =
+      '<button type="button" class="btn gold small" data-ficha-accion="aceptar" data-reto-id="' + escHTML(recibido.id) + '">ACEPTAR RETO</button>' +
+      '<button type="button" class="btn ghost small" data-ficha-accion="rechazar" data-reto-id="' + escHTML(recibido.id) + '">RECHAZAR</button>' +
+      '<span class="pm-action-note">' + nombre + ' te retó.</span>';
+  }else if(enviado){
+    box.innerHTML =
+      '<button type="button" class="btn ghost small" data-ficha-accion="cancelar" data-reto-id="' + escHTML(enviado.id) + '">CANCELAR RETO</button>' +
+      '<span class="pm-action-note">Reto enviado · esperando respuesta.</span>';
+  }else if(fichaActual.cargando && fichaActual.base && fichaActual.base.tiene_xi === undefined){
+    box.innerHTML = '<span class="pm-action-note">Cargando ficha…</span>';
+  }else if(!tieneXI){
+    box.innerHTML =
+      '<button type="button" class="btn ghost small" disabled>SIN XI</button>' +
+      '<span class="pm-action-note">Aún no ha guardado su once.</span>';
+  }else{
+    box.innerHTML = '<button type="button" class="btn gold small" data-ficha-accion="retar">RETAR</button>';
+  }
+
+  $$('#pmActions [data-ficha-accion]').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(!fichaActual) return;
+      const accion = b.dataset.fichaAccion;
+      const nombreActual = fichaPerfilActual().nombre || 'JUGADOR';
+      if(accion === 'retar') enviarReto(fichaActual.id, nombreActual, b);
+      else accionReto(accion, b.dataset.retoId, nombreActual, b);
+    });
+  });
+}
+
+function renderFichaPerfil(){
+  const box = document.getElementById('pmPanelPerfil');
+  if(!box || !fichaActual) return;
+  const j = fichaPerfilActual();
+  const filas = calcularClasificacion(ligaClasificacion || { jugadores: [], partidos: [] });
+  const fila = filas.find(function(f){ return f.id === fichaActual.id; }) || null;
+  let html = '';
+
+  if(fila){
+    let puesto = 'Prov.';
+    if(fila.pj >= 5){
+      const principal = filas.filter(function(f){ return f.pj >= 5; });
+      puesto = '#' + (principal.findIndex(function(f){ return f.id === fila.id; }) + 1);
+    }
+    html += '<div class="ficha-stats">' +
+      '<div class="ficha-stat"><b>' + escHTML(puesto) + '</b><span>Puesto</span></div>' +
+      '<div class="ficha-stat"><b>' + fila.pj + '</b><span>PJ</span></div>' +
+      '<div class="ficha-stat"><b>' + fila.g + '</b><span>G</span></div>' +
+      '<div class="ficha-stat"><b>' + fila.e + '</b><span>E</span></div>' +
+      '<div class="ficha-stat"><b>' + fila.p + '</b><span>P</span></div>' +
+      '<div class="ficha-stat"><b>' + fila.gf + '</b><span>GF</span></div>' +
+      '<div class="ficha-stat"><b>' + fila.gc + '</b><span>GC</span></div>' +
+      '<div class="ficha-stat"><b>' + (fila.dg > 0 ? '+' : '') + fila.dg + '</b><span>DG</span></div>' +
+      '<div class="ficha-stat"><b>' + fila.pts + '</b><span>Pts</span></div>' +
+      '<div class="ficha-stat"><b>' + (fila.pts / fila.pj).toFixed(2).replace('.', ',') + '</b><span>Pts/PJ</span></div>' +
+      '<div class="ficha-stat"><b>' + formHTML(fila.forma) + '</b><span>Forma</span></div>' +
+    '</div>';
+  }else{
+    html += '<p class="pm-empty">Todavía no tiene partidos contados.</p>';
+  }
+
+  const extra = [];
+  extra.push('<span>Equipo favorito: <b>' + escHTML(j.equipo || 'Sin equipo') + '</b></span>');
+  const miembro = fechaLarga(j.created_at);
+  if(miembro) extra.push('<span>Miembro desde: <b>' + escHTML(miembro) + '</b></span>');
+  if(j.packs_opened != null) extra.push('<span>Sobres abiertos: <b>' + Number(j.packs_opened) + '</b></span>');
+  html += '<div class="ficha-meta">' + extra.join('') + '</div>';
+
+  if(fila && fila.pj > 0 && fila.pj < 5){
+    const faltan = 5 - fila.pj;
+    html += '<p class="pm-note">Clasificación provisional: necesita ' + faltan + ' partido' + (faltan === 1 ? '' : 's') +
+      ' contado' + (faltan === 1 ? '' : 's') + ' más para entrar en la clasificación principal.</p>';
+  }
+  if(fichaActual.error){
+    html += '<p class="pm-note">No se pudo cargar la ficha completa: ' + escHTML(fichaActual.error) + '</p>';
+  }
+  box.innerHTML = html;
+}
+
+function renderFichaCarrera(){
+  const box = document.getElementById('pmPanelCarrera');
+  if(!box || !fichaActual) return;
+  const partidos = ((ligaClasificacion && ligaClasificacion.partidos) || []).filter(function(m){
+    return m.local_id === fichaActual.id || m.visitante_id === fichaActual.id;
+  }).slice().sort(function(a, b){
+    const fa = a.finalizado_at || '';
+    const fb = b.finalizado_at || '';
+    if(fa < fb) return 1;
+    if(fa > fb) return -1;
+    return 0;
+  });
+
+  if(!partidos.length){
+    box.innerHTML = '<p class="pm-empty">Aún no tiene partidos contados.</p>';
+    return;
+  }
+
+  const mapa = mapaJugadores();
+  const html = partidos.map(function(m){
+    const esLocal = m.local_id === fichaActual.id;
+    const rivalId = esLocal ? m.visitante_id : m.local_id;
+    const rival = mapa[rivalId] || { nombre: 'Rival' };
+    const gf = Number(esLocal ? m.goles_local : m.goles_rival);
+    const gc = Number(esLocal ? m.goles_rival : m.goles_local);
+    const res = gf > gc ? 'w' : (gf < gc ? 'l' : 'd');
+    const resTxt = res === 'w' ? 'G' : (res === 'l' ? 'P' : 'E');
+    const resTitle = res === 'w' ? 'Victoria' : (res === 'l' ? 'Derrota' : 'Empate');
+    const sub = [];
+    if(rival.equipo) sub.push(escHTML(rival.equipo));
+    const fecha = fechaLarga(m.finalizado_at);
+    if(fecha) sub.push(escHTML(fecha));
+    return '<div class="ficha-match">' +
+      crestRowHTML(rival) +
+      '<div class="fm-info">' +
+        '<span class="fm-rival">vs ' + escHTML(rival.nombre || 'Rival') + '</span>' +
+        '<span class="fm-sub">' + sub.join(' · ') + '</span>' +
+      '</div>' +
+      '<span class="fm-score">' + gf + ' - ' + gc + '</span>' +
+      '<span class="fm-res ' + res + '" title="' + resTitle + '">' + resTxt + '</span>' +
+    '</div>';
+  }).join('');
+
+  box.innerHTML = '<p class="pm-note" style="margin-top:0;margin-bottom:10px">' + partidos.length +
+    ' partido' + (partidos.length === 1 ? '' : 's') + ' contado' + (partidos.length === 1 ? '' : 's') +
+    ' · más reciente primero</p>' + html;
+}
+
+function renderFichaCartas(){
+  const box = document.getElementById('pmPanelCartas');
+  if(!box || !fichaActual) return;
+  if(fichaActual.cargando && !fichaActual.equipo){
+    box.innerHTML = '<p class="pm-empty">Cargando cartas…</p>';
+    return;
+  }
+  if(fichaActual.error && !fichaActual.equipo){
+    box.innerHTML = '<p class="pm-empty">No se pudieron cargar las cartas.</p>';
+    return;
+  }
+  const eq = fichaActual.equipo;
+  if(!eq || !Array.isArray(eq.xi) || !eq.xi.length){
+    box.innerHTML = '<p class="pm-empty">Aún no ha guardado su XI.</p>';
+    return;
+  }
+
+  const form = (typeof FORMACIONES !== 'undefined' && FORMACIONES[eq.formacion]) ? eq.formacion : '4-3-3';
+  const coords = (typeof FORMACIONES !== 'undefined' && FORMACIONES[form]) ? FORMACIONES[form] : [];
+  const cartas = eq.xi.map(function(k){
+    if(typeof CARTAS === 'undefined' || typeof claveCarta !== 'function') return null;
+    return CARTAS.find(function(c){ return claveCarta(c) === k; }) || null;
+  });
+
+  const slots = coords.map(function(s, i){
+    const c = cartas[i];
+    return '<div class="ficha-slot" style="left:' + s.x + '%;top:' + s.y + '%">' +
+      (c ? miniCardHTML(c) : '<span class="slot-empty">' + s.z + '</span>') +
+      '<span class="slot-zone">' + s.z + '</span>' +
+    '</div>';
+  }).join('');
+
+  box.innerHTML = '<div class="ficha-pitch-wrap">' +
+    '<p class="pm-note" style="margin-top:0">XI titular · formación <b>' + escHTML(form) + '</b></p>' +
+    '<div class="ficha-pitch">' + slots + '</div>' +
+  '</div>';
+}
+
 async function refrescarLiga(){
   if(!ligaOnlineDisponible()){
     renderLigaOffline();
@@ -438,6 +819,7 @@ async function refrescarLiga(){
     }
     const nombre = (panel.perfil && panel.perfil.nombre) || 'JUGADOR';
     setLigaStatus('Conectado como ' + nombre + ' · retos y partidos al día', 'ok');
+    if(fichaActual) renderFichaJugador();
   }catch(err){
     const msg = onlineMensajeError(err);
     console.warn('[Hyperion liga]', msg);
@@ -470,6 +852,7 @@ async function sincronizarLiga(){
 }
 
 async function initLiga(){
+  iniciarFichaEventos();
   renderClasificacionMensaje('Cargando clasificación…');
   if(!ligaOnlineDisponible()){
     renderLigaOffline();

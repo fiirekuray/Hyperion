@@ -368,6 +368,14 @@ async function onlineLigaClasificacion(){
   return (data && typeof data === 'object') ? data : { jugadores: [], partidos: [] };
 }
 
+/* Ficha pública de un jugador: perfil + XI actual */
+async function onlineLigaJugador(profileId){
+  if(!onlineConfigurado()) throw new Error('Supabase no configurado');
+  const data = await onlineRpc('liga_jugador', { p_id: profileId });
+  if(!data || !data.perfil) throw new Error('Jugador no encontrado');
+  return data;
+}
+
 function onlineRenderEstado(){
   const el = document.getElementById('onlineStatus');
   if(!el) return;

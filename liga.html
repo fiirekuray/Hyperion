@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/componentes.css">
-<link rel="stylesheet" href="css/paginas.css">
+<link rel="stylesheet" href="css/base.css?v=9">
+<link rel="stylesheet" href="css/componentes.css?v=9">
+<link rel="stylesheet" href="css/paginas.css?v=9">
 </head>
 <body data-page="liga">
 <div id="topbar"></div>
@@ -71,7 +71,7 @@
         </div>
 
         <div class="league-actions">
-          <a class="btn gold" href="partido.html">VER PARTIDO DE EJEMPLO</a>
+          <a class="btn gold" href="partido.html">IR AL VISOR</a>
           <a class="btn ghost" href="plantilla.html">EDITAR MI XI</a>
         </div>
       </div>
@@ -98,12 +98,41 @@
   </div>
 </main>
 
-<script src="js/datos.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/estado.js"></script>
-<script src="js/online.js"></script>
-<script src="js/layout.js"></script>
-<script src="js/efectos.js"></script>
-<script src="js/liga.js"></script>
+<div class="player-modal" id="playerModal" aria-hidden="true">
+  <div class="player-modal-backdrop" data-player-close></div>
+  <div class="player-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pmName">
+    <button type="button" class="player-modal-close" id="pmClose" aria-label="Cerrar ficha">✕</button>
+    <div class="player-modal-head">
+      <div class="pm-crest" id="pmCrest"></div>
+      <div class="pm-id">
+        <p class="pm-kicker" id="pmKicker">FICHA DE JUGADOR</p>
+        <h2 class="pm-name" id="pmName">JUGADOR</h2>
+        <p class="pm-team" id="pmTeam">Sin equipo favorito</p>
+      </div>
+      <span class="pm-online" id="pmOnline"></span>
+    </div>
+    <div class="pm-tabs" role="tablist" aria-label="Secciones de la ficha">
+      <button type="button" class="pm-tab active" role="tab" aria-selected="true" data-tab="perfil" id="pmTabPerfil" aria-controls="pmPanelPerfil">PERFIL</button>
+      <button type="button" class="pm-tab" role="tab" aria-selected="false" data-tab="carrera" id="pmTabCarrera" aria-controls="pmPanelCarrera">CARRERA</button>
+      <button type="button" class="pm-tab" role="tab" aria-selected="false" data-tab="cartas" id="pmTabCartas" aria-controls="pmPanelCartas">CARTAS</button>
+    </div>
+    <div class="pm-body">
+      <div class="pm-panel active" id="pmPanelPerfil" role="tabpanel" aria-labelledby="pmTabPerfil"></div>
+      <div class="pm-panel" id="pmPanelCarrera" role="tabpanel" aria-labelledby="pmTabCarrera"></div>
+      <div class="pm-panel" id="pmPanelCartas" role="tabpanel" aria-labelledby="pmTabCartas"></div>
+    </div>
+    <div class="pm-actions" id="pmActions"></div>
+  </div>
+</div>
+
+<script src="js/datos.js?v=9"></script>
+<script src="js/ui.js?v=9"></script>
+<script src="js/estado.js?v=9"></script>
+<script src="js/online.js?v=9"></script>
+<script src="js/layout.js?v=9"></script>
+<script src="js/efectos.js?v=9"></script>
+<script src="js/cartas.js?v=9"></script>
+<script src="js/formaciones.js?v=9"></script>
+<script src="js/liga.js?v=9"></script>
 </body>
 </html>
